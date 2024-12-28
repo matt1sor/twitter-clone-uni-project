@@ -1,32 +1,62 @@
 const DB = require("./db/db_connect");
-require('dotenv').config();
-// const PORT = process.env.PORT
+const http = require("http");
+// const flash = require("express-flash");
+// const express_session = require("express-session");
 
+
+require('dotenv').config();
 
 const express = require("express");
-const { create_user, get_user } = require("./db/models/user");
-// const app = express();
+const app = express();
+const server = http.createServer(app);
 
 
 
+
+const passport = require('passport');
+app.use(passport.initialize());
+require('./middlewear/passport-config')(passport);
+
+// const initializePassport=require('./passport-config')
+// initializePassport(passport)
+// require("./passport-config")(passport);
+
+
+// const sessionExpress = express_session({
+//   secret: process.env.SESSION_SECRET,
+//   resave: false,
+//   saveUninitialized: false
+
+// })
+
+// app.use(flash());
+// app.use(sessionExpress)
+// app.use(passport.initialize());
+// app.use(passport.session());
+
+
+
+app.use(express.json());
+
+//routes
+const userRouter = require("./routes/user");
+const authRouter = require("./routes/auth");
+const { get_user } = require("./db/models/user");
+const authenticateJwt = require("./middlewear/auth");
+app.use("/auth",authRouter);
+app.use("/users",authenticateJwt,userRouter);
+
+      
 async function startup() {
-//   const query = 'CREATE VERTEX SET firstName = :firstName, lastName = :lastName, password = :password, username = :username'
+        
+  await DB.init();
+  const PORT = process.env.PORT
+  server.listen(PORT,()=>{
+    console.log("Serwer dziala");
 
-// const parmeters={
-//         firstName: "Mati",
-//         lastName: "Depka",
-//         password: "awada123",
-//         username: "matt1sor"
-//     }
-    await DB.init();
-    // await create_user("mati","matti1dafwdwaffwafadawdafawfadwadawwadwas@gmail.com","dupa");
-    await get_user('mati')
-  
-    // await DB.runCommand("CREATE VERTEX SET firstName ='AWdaw', lastName ='wawdaw'")  
-    // await DB.runCommandWithParams(query,{params: {...parmeters}})  
+    }) 
 }
-
-startup();
+startup().catch((err)=> console.log(err));
 
 
 

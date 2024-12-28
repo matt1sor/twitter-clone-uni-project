@@ -5,14 +5,13 @@ let client;
 let session;
  
 const DB_NAME = 'testdb';
-const USERNAME = process.env.USERNAME
-const PASSWORD = process.env.PASSWORD
+const USERNAME = process.env.DB_USER
+const PASSWORD = process.env.DB_PASSWORD
 
  
 class Database {
  
   async init(){
-    // console.log("init")
     await this.connect()
     await this.setupClasses()
     
@@ -20,7 +19,6 @@ class Database {
   }
  
   async connect() {
-  //  console.log("connect")
     client = await OrientDBClient.connect({
       host: "localhost",
       port: 2424,
@@ -73,21 +71,16 @@ class Database {
         await this.runCommand(commandsPost[i])
       }
     }
-    // const dwa =await this.runCommand("SELECT FROM (SELECT expand(classes) FROM metadata:schema) WHERE name = 'User'")
-    // console.log(dwa[0].properties);
   
   }
  
   async runCommand(...args) {
-    // console.log("dziala");
     const result = await session.command(...args).all();
-    // console.log(result)
     return result;
   }
 
   async runCommandWithParams(query,parmeters) {
     const result = await session.command(query,parmeters).all();
-    // console.log(result);
 
     return result;
   }
