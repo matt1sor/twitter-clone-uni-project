@@ -79,9 +79,10 @@ class Database {
         if (existsPost.length === 1) {
             //ZDJECIA DO POSTOW
             const commandsPost = [
+                'CREATE PROPERTY Post.posted_by STRING',
                 'CREATE PROPERTY Post.content STRING',
-                'CREATE PROPERTY Posts.createdAt DATETIME',
-                'CREATE PROPERTY Posts.updatedAt DATETIME',
+                'CREATE PROPERTY Post.createdAt DATETIME',
+                'CREATE PROPERTY Post.reply BOOLEAN',
             ]
             for (let i = 0; i < commandsPost.length; i++) {
                 await this.runCommand(commandsPost[i])

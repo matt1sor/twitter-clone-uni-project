@@ -42,4 +42,16 @@ router.post('/follow', async (req, res) => {
     }
 })
 
+router.post('/unfollow', async (req, res) => {
+    try {
+        const id_1 = await get_user_id(req.body.username1)
+        const id_2 = await get_user_id(req.body.username2)
+        const result = await create_edge(id_1, id_2, 'Follow')
+
+        res.status(200).send(result)
+    } catch (error) {
+        res.status(500).send(error.message)
+    }
+})
+
 module.exports = router

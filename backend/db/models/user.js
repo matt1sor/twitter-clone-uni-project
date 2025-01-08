@@ -47,11 +47,3 @@ exports.get_user_id = async function (username) {
         throw new Error('User not Found')
     }
 }
-
-// exports.get_all_users= async function(){
-
-// }
-
-// exports.edit_user()  = async function(){
-
-// }

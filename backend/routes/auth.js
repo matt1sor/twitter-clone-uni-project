@@ -27,14 +27,9 @@ router.post('/login', async (req, res) => {
     try {
         const user = await get_user(req.body.username)
 
-        if (!user.success) {
-            return res.status(401).send({
-                message: `User not found!`,
-            })
-        }
         const authenticated = await bcrypt.compare(
             req.body.password,
-            user.body.password
+            user.password
         )
 
         if (!authenticated) {
@@ -43,12 +38,11 @@ router.post('/login', async (req, res) => {
             })
         }
 
-        const token = jwt.sign({ username: user.body.username }, secretKey, {
+        const token = jwt.sign({ username: req.body.username }, secretKey, {
             expiresIn: '1h',
         })
 
         res.status(200).send({
-            success: true,
             Authorization: `Bearer ${token}`,
         })
     } catch (err) {
