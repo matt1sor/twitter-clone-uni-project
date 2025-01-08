@@ -15,7 +15,7 @@ exports.create_edge = async function (id_1, id_2, edge_type) {
 
         if (!exists) {
             const result = await runCommand(
-                `CREATE EDGE ${edge_type} FROM ${id_1} TO ${id_2}`
+                s`CREATE EDGE ${edge_type} FROM ${id_1} TO ${id_2}`
             )
 
             return result
@@ -52,7 +52,7 @@ exports.create_edge = async function (id_1, id_2, edge_type) {
 //     }
 // }
 
-// exports.edge_user_to_user= async function (user,muted_user,edge_type) {
+// exports.edto_uge_user_ser= async function (user,muted_user,edge_type) {
 //     try{
 
 //         //check if exists
