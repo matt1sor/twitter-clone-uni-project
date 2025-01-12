@@ -8,62 +8,55 @@ exports.create_post = async function (
     replay = false,
     post_id = null
 ) {
-    const parmeters = {
+    const params = {
         username,
         content,
         createdAt: new Date(),
         replay,
     }
 
-    try {
-        const new_post = await runCommandWithParams(
-            'INSERT INTO Post SET posted_by= :username, content= :content, createdAt = :createdAt, replay = :replay',
-            {
-                params: { ...parmeters },
-            }
-        )
-
-        const user_id = await get_user_id(username)
-
-        if (replay == true && post_id !== null) {
-            await create_edge(
-                `#${new_post[0]['@rid'].cluster}:${new_post[0]['@rid'].position}`,
-                post_id,
-                'Reply'
-            )
+    const new_post = await runCommandWithParams(
+        'INSERT INTO Post SET posted_by= :username, content= :content, createdAt = :createdAt, replay = :replay',
+        {
+            params,
         }
+    )
 
+    const user_id = await get_user_id(username)
+
+    const firstNewPostId = new_post[0]['@rid']
+
+    if (replay == true && post_id !== null) {
         await create_edge(
-            `#${new_post[0]['@rid'].cluster}:${new_post[0]['@rid'].position}`,
-            user_id,
-            'CreatedBY'
+            `#${firstNewPostId.cluster}:${firstNewPostId.position}`,
+            post_id,
+            'Reply'
         )
-
-        return new_post
-    } catch (err) {
-        // if (new_post !== null) {
-        //     runCommand(
-        //         `DELETE VERTEX Post WHERE @rid = #${new_post[0]['@rid'].cluster}:${new_post[0]['@rid'].position}`
-        //     )
-        // }
-        throw new Error(err)
     }
+
+    await create_edge(
+        `#${firstNewPostId.cluster}:${firstNewPostId.position}`,
+        user_id,
+        'CreatedBy'
+    )
+
+    return new_post
 }
 
-exports.get_feed = async function (username) {}
+exports.get_feed = async function () {
+    const posts = await runCommand('SELECT * FROM POST')
+
+    return posts
+}
+
+exports.feed_load_more = async function (username) {
+    //load another extra 5 posts loaded for feed
+}
+
+exports.get_previous_posts = async function (username) {}
+
+exports.get_replays = async function (post_id) {}
 
 exports.get_all_replys_to_post = async function (post_id) {
-    try {
-        const result = await runCommand()
-    } catch (err) {
-        throw new Error(err)
-    }
+    const result = await runCommand()
 }
-
-// exports.get_all_posts = async function (username) {
-//     try {
-//         const user = await get_user(username)
-//         const muted_users = user.out_Mute.delegate.entries
-//         const followed_users = user.out_Follow.delegate.entries
-//     } catch (err) {}
-// }

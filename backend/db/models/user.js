@@ -1,4 +1,5 @@
 const { runCommand, runCommandWithParams } = require('../db_connect')
+const { extractId } = require('../../utils/utils')
 
 exports.create_user = async function (username, email, password) {
     const query =
@@ -24,12 +25,23 @@ exports.create_user = async function (username, email, password) {
 
 exports.get_user = async function (username) {
     try {
-        const user = await runCommand(
+        const [user] = await runCommand(
             `SELECT * FROM User WHERE username = '${username}';`
         )
-        if (user[0].username == username) {
-            return user[0]
-        }
+
+        return user
+    } catch (error) {
+        throw new Error('User not found')
+    }
+}
+
+exports.get_current_user = async function (username) {
+    try {
+        const [user] = await runCommand(
+            `SELECT username, @rid, email FROM User WHERE username = '${username}';`
+        )
+
+        return user
     } catch (error) {
         throw new Error('User not found')
     }
@@ -37,13 +49,14 @@ exports.get_user = async function (username) {
 
 exports.get_user_id = async function (username) {
     try {
-        const user = await runCommand(
+        const [user] = await runCommand(
             `SELECT * FROM User WHERE username = '${username}';`
         )
-        if (user[0].username == username) {
-            return `#${user[0]['@rid'].cluster}:${user[0]['@rid'].position}`
-        }
+
+        return extractId(user)
     } catch (error) {
         throw new Error('User not Found')
     }
 }
+
+//find all followers

@@ -15,10 +15,11 @@ router.post('/register', async (req, res) => {
         )
 
         if (new_user) {
-            res.status(201).send(new_user)
+            res.status(201)
+        } else {
+            res.sendStatus(500)
         }
     } catch (error) {
-        // console.error(error)
         res.status(400).send(error.message)
     }
 })
@@ -42,35 +43,10 @@ router.post('/login', async (req, res) => {
             expiresIn: '1h',
         })
 
-        res.status(200).send({
-            Authorization: `Bearer ${token}`,
-        })
+        res.status(200).send(token)
     } catch (err) {
         res.status(500).send(err)
     }
 })
-
-// LOCAL STRATEGY
-// router.post("/login", async (req, res, next) => {
-//   passport.authenticate("local", { failureFlash: true }, (err, user, info) => {
-//     if (err) {
-//       console.log(err);
-//       return next(err);
-//     }
-//     if (!user) {
-//       return res.status(401).json({ message: info.message });
-//     }
-//     req.logIn(user, (err) => {
-//       if (err) {
-//         return next(err);
-//       }
-
-//       return res.send(user);
-
-//     });
-//   }
-//   )(req, res, next);
-
-// });
 
 module.exports = router

@@ -1,7 +1,7 @@
 const DB = require('./db/db_connect')
 const http = require('http')
-// const flash = require("express-flash");
-// const express_session = require("express-session");
+const cors = require('cors')
+const { Server } = require('socket.io')
 
 require('dotenv').config()
 
@@ -11,38 +11,39 @@ const server = http.createServer(app)
 
 app.use(express.json())
 
+app.use(cors())
+
 const passport = require('passport')
 app.use(passport.initialize())
-require('./middlewear/passport-config')(passport)
+require('./middlewear/passport-config')(passport) / app.use(express.json())
 
-// const initializePassport=require('./passport-config')
-// initializePassport(passport)
-// require("./passport-config")(passport);
-
-// const sessionExpress = express_session({
-//   secret: process.env.SESSION_SECRET,
-//   resave: false,
-//   saveUninitialized: false
-
-// })
-
-// app.use(flash());
-// app.use(sessionExpress)
-// app.use(passport.initialize());
-// app.use(passport.session());
-
-app.use(express.json())
-
-//routes
 const userRouter = require('./routes/user')
 const postRouter = require('./routes/post')
 const authRouter = require('./routes/auth')
 const { get_user, get_user_id } = require('./db/models/user')
 const authenticateJwt = require('./middlewear/auth')
 app.use('/auth', authRouter)
-app.use('/posts', postRouter)
-// app.use("/users",authenticateJwt,userRouter);
-app.use('/users', userRouter)
+app.use('/posts', authenticateJwt, postRouter)
+app.use('/user', authenticateJwt, userRouter)
+
+const socketFunc = require('./socket/socket')
+const io = new Server(server, {
+    cors: {
+        origin: ['http://localhost:5173'],
+        allowedHeaders: ['Authorization'],
+        methods: ['GET', 'POST'],
+    },
+})
+
+io.engine.use((req, res, next) => {
+    const isHandshake = req._query.sid === undefined
+    if (isHandshake) {
+        passport.authenticate('jwt', { session: false })(req, res, next)
+    } else {
+        next()
+    }
+})
+socketFunc(io)
 
 async function startup() {
     await DB.init()
