@@ -1,8 +1,24 @@
 const express = require('express')
 const jwt = require('jwt-decode')
 const router = express.Router()
-const { get_user, get_user_id, get_current_user } = require('../db/models/user')
+const {
+    get_user,
+    get_user_id,
+    get_current_user,
+    get_current_user_info,
+} = require('../db/models/user')
 const { create_edge } = require('../db/models/edges')
+
+router.get('/', async (req, res) => {
+    try {
+        const header = req.headers.authorization.split(' ')
+        const result = jwt.jwtDecode(header[1]).username
+        const user = await get_current_user_info(result)
+        res.status(200).send(user)
+    } catch (error) {
+        res.status(500).send(error.message)
+    }
+})
 
 router.get('/:username', async (req, res) => {
     const username = req.params.username
@@ -14,17 +30,6 @@ router.get('/:username', async (req, res) => {
         // const result = await get_followed_users(username)
 
         res.status(200).send(result)
-    } catch (error) {
-        res.status(500).send(error.message)
-    }
-})
-
-router.get('/', async (req, res) => {
-    try {
-        const header = req.headers.authorization.split(' ')
-        const result = jwt.jwtDecode(header[1]).username
-        const user = await get_current_user(result)
-        res.status(200).send(user)
     } catch (error) {
         res.status(500).send(error.message)
     }

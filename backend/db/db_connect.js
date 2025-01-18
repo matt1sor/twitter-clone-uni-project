@@ -59,7 +59,7 @@ class Database {
         )
         await this.runCommand('CREATE CLASS Follow IF NOT EXISTS EXTENDS E')
         await this.runCommand('CREATE CLASS Mute IF NOT EXISTS EXTENDS E')
-        await this.runCommand('CREATE CLASS CreatedBY IF NOT EXISTS EXTENDS E')
+        // await this.runCommand('CREATE CLASS CreatedBY IF NOT EXISTS EXTENDS E')
         await this.runCommand('CREATE CLASS Reply IF NOT EXISTS EXTENDS E')
 
         if (existsUser.length === 1) {
@@ -79,7 +79,8 @@ class Database {
         if (existsPost.length === 1) {
             //ZDJECIA DO POSTOW
             const commandsPost = [
-                'CREATE PROPERTY Post.posted_by STRING',
+                'CREATE PROPERTY Post.postedBy STRING',
+                'CREATE PROPERTY Post.username STRING',
                 'CREATE PROPERTY Post.content STRING',
                 'CREATE PROPERTY Post.createdAt DATETIME',
                 'CREATE PROPERTY Post.reply BOOLEAN',

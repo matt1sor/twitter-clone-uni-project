@@ -22,11 +22,7 @@ const postRouter = require('./routes/post')
 const authRouter = require('./routes/auth')
 const { get_user, get_user_id } = require('./db/models/user')
 const authenticateJwt = require('./middlewear/auth')
-app.use('/auth', authRouter)
-app.use('/posts', authenticateJwt, postRouter)
-app.use('/user', authenticateJwt, userRouter)
 
-const socketFunc = require('./socket/socket')
 const io = new Server(server, {
     cors: {
         origin: ['http://localhost:5173'],
@@ -43,7 +39,19 @@ io.engine.use((req, res, next) => {
         next()
     }
 })
-socketFunc(io)
+
+io.on('connection', (socket) => {
+    console.log('user connected')
+})
+app.use((req, _res, next) => {
+    req.io = io
+
+    next()
+})
+
+app.use('/auth', authRouter)
+app.use('/posts', authenticateJwt, postRouter)
+app.use('/user', authenticateJwt, userRouter)
 
 async function startup() {
     await DB.init()

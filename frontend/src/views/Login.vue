@@ -13,7 +13,12 @@
     </div>
     <div>
       <label for="password">Your password</label>
-      <input type="password" v-model="password" required />
+      <input
+        type="password"
+        v-model="password"
+        placeholder="password"
+        required
+      />
     </div>
     <div>
       <router-link :to="'/register'">nie masz konta? </router-link>
@@ -27,7 +32,6 @@
 import { ref } from "vue";
 import apiDataService from "../services/serviceAPI";
 import { useRouter } from "vue-router";
-import { useSocketStore } from "../../store/store";
 
 const username = ref("");
 const password = ref("");
@@ -40,12 +44,9 @@ const submitForm = async () => {
     username: username.value,
     password: password.value,
   };
-  console.log(data);
 
   try {
     await apiDataService.login(data);
-    useSocketStore().connect();
-
     router.push("/feed");
   } catch (e) {
     console.log(e);

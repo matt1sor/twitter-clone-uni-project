@@ -23,10 +23,31 @@ export default {
 
     window.dispatchEvent(new CustomEvent("authChanged", {}));
   },
-  register(data) {
+  async register(data) {
     return apiClient.post("/auth/register", data);
   },
-  userDetails() {
-    return apiClient.get("/user");
+  async getUserInfo() {
+    const response = await apiClient.get("/user");
+
+    return response.data;
+  },
+
+  async createNewPost(content) {
+    const response = await apiClient.post("/posts/create", {
+      content: content,
+    });
+
+    return response.data;
+  },
+
+  async getPost(id) {
+    const response = await apiClient.get(`/posts/${id.replace("#", "")}`);
+
+    return response.data;
+  },
+  async getAllPosts() {
+    const response = await apiClient.get("/posts/feed");
+
+    return response.data;
   },
 };

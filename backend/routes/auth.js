@@ -14,11 +14,7 @@ router.post('/register', async (req, res) => {
             hashedPassword
         )
 
-        if (new_user) {
-            res.status(201)
-        } else {
-            res.sendStatus(500)
-        }
+        res.status(201)
     } catch (error) {
         res.status(400).send(error.message)
     }

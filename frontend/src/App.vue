@@ -1,12 +1,19 @@
 <!--  -->
 
 <script setup>
-import { onMounted, onUnmounted, ref } from "vue";
+import { onMounted, onUnmounted, ref, watch } from "vue";
 
 import { DateTime } from "luxon";
+import { useSockets } from "../hooks/useSockets";
 
 const initializing = ref(true);
 const isLoggedIn = ref(false);
+
+watch(isLoggedIn, (value) => {
+  if (value) {
+    useSockets();
+  }
+});
 
 const checkAuth = () => {
   const token = localStorage.getItem("token");

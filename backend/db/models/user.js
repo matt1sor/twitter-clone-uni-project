@@ -35,12 +35,11 @@ exports.get_user = async function (username) {
     }
 }
 
-exports.get_current_user = async function (username) {
+exports.get_current_user_info = async function (username) {
     try {
         const [user] = await runCommand(
-            `SELECT username, @rid, email FROM User WHERE username = '${username}';`
+            `SELECT username, @rid as id, out("Follow") as following, out("Mute") as muted FROM User WHERE username = '${username}';`
         )
-
         return user
     } catch (error) {
         throw new Error('User not found')

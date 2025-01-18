@@ -1,25 +1,37 @@
 <template>
+  <router-link :to="'/addpost'" tag="button">Add post</router-link>
+
+  
+  <div v-if="postsStore.loading">Loading...</div>
+  <div v-if="postsStore.error">{{ postsStore.error }}</div>
+  <div v-for="post in postsStore.posts" :key="post['@rid']">
+    <p>{{ post.content }}</p>
+  </div>
   <div>
-    <h1>FEED Z POSTAMI DLA {{ username }}</h1>
+    <p>{{ userStore.$state }}</p>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted } from "vue";
 import apiDataService from "../services/serviceAPI";
+import { usePostsStore } from "../../store/usePostsStore";
+import { useUserStore } from "../../store/useUserStore";
 
-const username = ref("Loading");
+const postsStore = usePostsStore();
+const userStore = useUserStore();
 
 onMounted(() => {
-  const result = getUserDetails();
-  console.log(result);
+  postsStore.getPosts();
+  userStore.getInfo();
+  // console.log(useUserStore.username);
 });
 
-const getUserDetails = async () => {
-  try {
-    const result = await apiDataService.userDetails();
+// const getUserDetails = async () => {
+//   try {
+//     const result = await apiDataService.userDetails();
 
-    return result.data;
-  } catch (error) {}
-};
+//     return result.data;
+//   } catch (error) {}
+// };
 </script>

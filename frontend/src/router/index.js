@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Login from "../views/Login.vue";
 import Register from "../views/Register.vue";
 import Feed from "../views/Feed.vue";
+import AddPost from "../views/AddPost.vue";
 
 const routes = [
   { path: "/login", name: "Login", component: Login },
@@ -11,6 +12,12 @@ const routes = [
     path: "/feed",
     name: "feed",
     component: Feed,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/addpost",
+    name: "newpost",
+    component: AddPost,
     meta: { requiresAuth: true },
   },
 ];
