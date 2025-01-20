@@ -59,7 +59,7 @@ class Database {
         )
         await this.runCommand('CREATE CLASS Follow IF NOT EXISTS EXTENDS E')
         await this.runCommand('CREATE CLASS Mute IF NOT EXISTS EXTENDS E')
-        // await this.runCommand('CREATE CLASS CreatedBY IF NOT EXISTS EXTENDS E')
+        await this.runCommand('CREATE CLASS CreatedBY IF NOT EXISTS EXTENDS E')
         await this.runCommand('CREATE CLASS Reply IF NOT EXISTS EXTENDS E')
 
         if (existsUser.length === 1) {
@@ -67,6 +67,7 @@ class Database {
                 'CREATE PROPERTY User.username STRING',
                 'CREATE PROPERTY User.email STRING',
                 'CREATE PROPERTY User.password STRING',
+                'CREATE PROPERTY User.avatarURL STRING',
                 'CREATE PROPERTY User.createdAt DATETIME',
                 'CREATE INDEX User.username UNIQUE',
                 'CREATE INDEX User.email UNIQUE',
@@ -77,11 +78,11 @@ class Database {
         }
 
         if (existsPost.length === 1) {
-            //ZDJECIA DO POSTOW
             const commandsPost = [
                 'CREATE PROPERTY Post.postedBy STRING',
                 'CREATE PROPERTY Post.username STRING',
                 'CREATE PROPERTY Post.content STRING',
+                'CREATE PROPERTY Post.imageURL STRING ',
                 'CREATE PROPERTY Post.createdAt DATETIME',
                 'CREATE PROPERTY Post.reply BOOLEAN',
             ]
@@ -99,17 +100,11 @@ class Database {
     }
 
     async runCommand(...args) {
-        const result = await session.command(...args).all()
-        return result
-
-        ///error throw??
+        return await session.command(...args).all()
     }
 
     async runCommandWithParams(query, parmeters) {
-        const result = await session.command(query, parmeters).all()
-
-        return result
-        ///error throw??
+        return session.command(query, parmeters).all()
     }
 }
 

@@ -26,15 +26,22 @@ export default {
   async register(data) {
     return apiClient.post("/auth/register", data);
   },
-  async getUserInfo() {
-    const response = await apiClient.get("/user");
+  async getLoggedInUserInfo() {
+    const response = await apiClient.get(`/user`);
 
     return response.data;
   },
 
-  async createNewPost(content) {
+  async getUserProfileInfo(username) {
+    const response = await apiClient.get(`/user/${username}`);
+
+    return response.data;
+  },
+
+  async createNewPost(content, imageURL) {
     const response = await apiClient.post("/posts/create", {
       content: content,
+      imageURL: imageURL,
     });
 
     return response.data;
@@ -45,8 +52,36 @@ export default {
 
     return response.data;
   },
-  async getAllPosts() {
-    const response = await apiClient.get("/posts/feed");
+  async getAllPosts(limit, offset) {
+    const response = await apiClient.get("/posts/feed", {
+      params: {
+        limit: limit,
+        offset: offset,
+      },
+    });
+
+    return response.data;
+  },
+
+  async getAllFollowersPosts(limit, offset) {
+    const response = await apiClient.get("/posts/feed/follow", {
+      params: {
+        limit: limit,
+        offset: offset,
+      },
+    });
+
+    return response.data;
+  },
+
+  async getAllPostsFromUser(username, limit, offset) {
+    const response = await apiClient.get(`/posts/`, {
+      params: {
+        username: username,
+        limit: limit,
+        offset: offset,
+      },
+    });
 
     return response.data;
   },

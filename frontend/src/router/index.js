@@ -3,6 +3,8 @@ import Login from "../views/Login.vue";
 import Register from "../views/Register.vue";
 import Feed from "../views/Feed.vue";
 import AddPost from "../views/AddPost.vue";
+import Profile from "../views/Profile.vue";
+import SinglePost from "../views/SinglePost.vue";
 
 const routes = [
   { path: "/login", name: "Login", component: Login },
@@ -18,6 +20,20 @@ const routes = [
     path: "/addpost",
     name: "newpost",
     component: AddPost,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/profile/:username",
+    name: "profile",
+    props: true,
+    component: Profile,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/posts/:postId",
+    name: "SinglePost",
+    props: true,
+    component: SinglePost,
     meta: { requiresAuth: true },
   },
 ];

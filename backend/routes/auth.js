@@ -11,10 +11,11 @@ router.post('/register', async (req, res) => {
         const new_user = await create_user(
             req.body.username,
             req.body.email,
-            hashedPassword
+            hashedPassword,
+            req.body.avatarURL
         )
 
-        res.status(201)
+        res.sendStatus(201)
     } catch (error) {
         res.status(400).send(error.message)
     }

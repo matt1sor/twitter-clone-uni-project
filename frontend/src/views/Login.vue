@@ -1,6 +1,5 @@
 <template>
   <p>LOGIN PAGE</p>
-
   <form @submit.prevent="submitForm">
     <div>
       <label for="username">Your username</label>

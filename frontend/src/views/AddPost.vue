@@ -10,6 +10,10 @@
         required
       />
     </div>
+    <div>
+      <label for="image">Img link</label>
+      <input type="url" placeholder="link to image" v-model="imageURL" />
+    </div>
     <button type="submit">Create</button>
   </form>
 </template>
@@ -23,6 +27,7 @@ const router = useRouter();
 const userStore = useUserStore();
 const error = ref(false);
 const content = ref("");
+const imageURL = ref("");
 
 onMounted(() => {
   userStore.getInfo();
@@ -30,14 +35,9 @@ onMounted(() => {
 
 const submitForm = async () => {
   error.value = false;
-  // const data = {
-  //   username: userStore.username,
-  //   content: content.value,
-  // };
-  // console.log(data);
 
   try {
-    await apiDataService.createNewPost(content.value);
+    await apiDataService.createNewPost(content.value, imageURL.value);
     router.push("/feed");
   } catch (e) {
     console.log(e.response.data);
