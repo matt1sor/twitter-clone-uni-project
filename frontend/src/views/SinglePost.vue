@@ -4,45 +4,48 @@
     <div v-if="loading" class="loading">Loading...</div>
     <div v-if="error" class="error">{{ error }}</div>
     <div v-if="post" class="container">
-      <div class="post">
-        <div class="avatar-container">
-          <img
-            class="avatar"
-            src="https://static.vecteezy.com/system/resources/previews/009/292/244/non_2x/default-avatar-icon-of-social-media-user-vector.jpg"
-            alt="Profile picture"
-          />
+      <Post :post="post" place="feed"></Post>
+      <h2>Replys</h2>
+      <div>
+        <div
+          v-if="postsStore.posts"
+          class="posts-container"
+          v-for="post in postsStore.posts"
+          :key="post['@rid']"
+        >
+          <Post :post="post" place="feed"></Post>
         </div>
-        <div class="post-content">
-          <div class="about-container">
-            <router-link
-              :to="{ name: 'profile', params: { username: post.username } }"
-              class="post-username"
-              >{{ post.username }}</router-link
-            >
-            <span class="post-time">{{ createdAt }}</span>
-          </div>
-          <div class="post-text">
-            {{ post.content }}
-          </div>
-          <img class="post-image" :src="post.imageURL" alt="" />
-        </div>
+        <p v-else>No replys yet. Be first to reply!!</p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import { useRouter } from "vue-router";
+import Post from "../components/Post.vue";
+import { ref, onMounted, computed, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import { usePostsStore } from "../../store/usePostsStore";
 import { DateTime } from "luxon";
 
 const router = useRouter();
+const route = useRoute();
 const postsStore = usePostsStore();
 
-const props = defineProps({
-  postId: String,
-});
+watch(
+  () => route.params.postId,
+  async (newPostId) => {
+    await postsStore.resetState();
+    await postsStore.getOnePost(newPostId);
+    await postsStore.getAllReplys(newPostId);
+
+    post.value = postsStore.post;
+  }
+);
+
+// const props = defineProps({
+//   postId: String,
+// });
 
 const createdAt = computed(() => {
   return post.value?.createdAt
@@ -57,7 +60,11 @@ const error = ref(null);
 onMounted(async () => {
   try {
     loading.value = true;
-    await postsStore.getOnePost(props.postId);
+    error.value = null;
+
+    postsStore.resetState();
+    await postsStore.getOnePost(route.params.postId);
+    await postsStore.getAllReplys(route.params.postId);
 
     post.value = postsStore.post;
   } catch (err) {

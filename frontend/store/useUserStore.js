@@ -20,7 +20,8 @@ export const useUserStore = defineStore("user", {
       this.loading = true;
       try {
         const userInfo = await apiDataService.getLoggedInUserInfo();
-        console.log(userInfo);
+
+        console.log("info", userInfo);
 
         this.$patch({
           ...userInfo,
@@ -46,13 +47,38 @@ export const useUserStore = defineStore("user", {
         this.loading = false;
       }
     },
-    async addNewFollow(id) {
+    async addNewFollow(follow) {
       try {
-      } catch {}
+        await apiDataService.addNewFollow(follow.username);
+
+        this.following.push(follow["@rid"]);
+      } catch (error) {
+        console.error("Failed to follow user");
+        this.error = "Failed to follow user. Please try again.";
+      }
     },
-    async addNewMute(id) {
+    async addNewMute(muted_username, muted_id) {
       try {
-      } catch {}
+        await apiDataService.addNewMute(muted_username);
+
+        this.muted.push(muted_id);
+      } catch (error) {
+        console.error("Failed to mute user:");
+        this.error = "Failed to mute user. Please try again.";
+      }
+    },
+
+    async unFollowUser(profile) {
+      try {
+        console.log(profile);
+
+        await apiDataService.unFollowUser(profile.username);
+
+        this.following = this.following.map((el) => el !== profile["@rid"]);
+      } catch (error) {
+        console.error("Failed to mute user:");
+        this.error = "Failed to mute user. Please try again.";
+      }
     },
   },
 });

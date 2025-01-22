@@ -8,6 +8,7 @@ const {
     get_post_by_id,
     get_all_posts_from_user,
     get_feed_followed,
+    get_all_replys,
 } = require('../db/models/post')
 
 router.post('/create', async (req, res) => {
@@ -31,11 +32,13 @@ router.post('/create', async (req, res) => {
 router.post('/reply', async (req, res) => {
     try {
         const result = await create_post(
-            req.body.username,
+            req.user,
             req.body.content,
-            true,
-            req.body.post_id
+            req.body.imageURL,
+            req.query.reply,
+            req.query.postId
         )
+
         // req.io.emit('newReply', {
         //     id: result.postId,
         //     postedBy: result.postedBy,
@@ -49,7 +52,11 @@ router.post('/reply', async (req, res) => {
 
 router.get('/replys', async (req, res) => {
     try {
-        const result = await get_user_post(req.params.username)
+        const result = await get_all_replys(
+            req.query.replyTo,
+            req.query.limit,
+            req.query.offset
+        )
 
         res.status(200).send(result)
     } catch (error) {

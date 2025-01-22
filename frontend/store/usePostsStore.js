@@ -35,7 +35,8 @@ export const usePostsStore = defineStore("posts", {
 
       posts: [],
       post: null,
-      limit: 2,
+      reply: null,
+      limit: 5,
       offset: 0,
       hasMore: true,
       loading: false,
@@ -141,11 +142,42 @@ export const usePostsStore = defineStore("posts", {
       }
     },
 
+    filterOutNewMute(id) {
+      this.posts = this.posts.filter((el) => el.postedBy !== id);
+    },
+
+    async getAllReplys(postId) {
+      if (this.loading) return;
+      this.loading = true;
+      this.error = null;
+
+      try {
+        const newposts = await apiDataService.getAllReplysToPost(
+          postId,
+          this.limit,
+          this.offset
+        );
+
+        // await this.getOnePost(postId);
+
+        this.posts.push(...newposts);
+
+        this.offset += this.limit;
+        this.hasMore = newposts.length === this.limit;
+      } catch (err) {
+        console.error("Failed to fetch replys to posts:", err);
+        this.error = "Failed to fetch replys to posts.";
+      } finally {
+        this.loading = false;
+      }
+    },
+
     async resetState() {
-      this.posts = [];
-      this.loading = false;
-      this.limit = 2;
-      this.offset = 0;
+      // this.posts = [];
+      // this.loading = false;
+      // this.limit = 5;
+      // this.offset = 0;
+      this.$reset();
     },
   },
 });

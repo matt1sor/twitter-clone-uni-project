@@ -1,9 +1,10 @@
 <template>
-  <p>New Post</p>
+  <p v-if="reply">Reply</p>
+  <p v-else>New Post</p>
   <form @submit.prevent="submitForm">
     <div>
-      <label for="content">Content</label>
       <textarea
+        class="textarea"
         type="content"
         v-model="content"
         placeholder="content"
@@ -11,7 +12,6 @@
       />
     </div>
     <div>
-      <label for="image">Img link</label>
       <input type="url" placeholder="link to image" v-model="imageURL" />
     </div>
     <button type="submit">Create</button>
@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, defineProps } from "vue";
 import apiDataService from "../services/serviceAPI";
 import { useUserStore } from "../../store/useUserStore";
 import { useRouter } from "vue-router";
@@ -30,13 +30,23 @@ const content = ref("");
 const imageURL = ref("");
 
 onMounted(() => {
-  userStore.getInfo();
+  userStore.getLoggedInUserInfo();
 });
 
 const submitForm = async () => {
   error.value = false;
 
   try {
+    if (props.reply != false && props.postId != null) {
+      await apiDataService.createNewPost(
+        content.value,
+        imageURL.value,
+        props.reply,
+        props.postId
+      );
+      router.go(-1);
+      return;
+    }
     await apiDataService.createNewPost(content.value, imageURL.value);
     router.push("/feed");
   } catch (e) {
@@ -44,4 +54,26 @@ const submitForm = async () => {
     error.value = true;
   }
 };
+
+const props = defineProps({
+  reply: {
+    type: [String, Boolean],
+    default: false,
+  },
+  postId: {
+    type: String,
+    default: null,
+  },
+});
 </script>
+
+<style scoped>
+.textarea {
+  width: 100%;
+  height: 150px;
+}
+
+button {
+  margin: 10px;
+}
+</style>

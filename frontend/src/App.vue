@@ -4,17 +4,12 @@
 import { onMounted, onUnmounted, ref, watch } from "vue";
 
 import { DateTime } from "luxon";
-import { useSockets } from "../hooks/useSockets";
+import SocketsController from "../hooks/SocketsController.vue";
+import SignOut from "./components/SignOut.vue";
 import { useRouter } from "vue-router";
 
 const initializing = ref(true);
 const isLoggedIn = ref(false);
-
-watch(isLoggedIn, (value) => {
-  if (value) {
-    useSockets();
-  }
-});
 
 const checkAuth = () => {
   const token = localStorage.getItem("token");
@@ -65,9 +60,8 @@ const router = useRouter();
 </script>
 
 <template>
-  <div v-if="isLoggedIn">
-    <button @click="logout">Logout</button>
-  </div>
+  <SignOut :isLoggedIn="isLoggedIn" :logout="logout" />
+  <SocketsController v-if="isLoggedIn" />
   <main>
     <RouterView />
   </main>

@@ -42,6 +42,10 @@ io.engine.use((req, res, next) => {
 
 io.on('connection', (socket) => {
     console.log('user connected')
+
+    socket.on('disconnect', () => {
+        console.log('DISCON')
+    })
 })
 app.use((req, _res, next) => {
     req.io = io

@@ -7,8 +7,18 @@ import Profile from "../views/Profile.vue";
 import SinglePost from "../views/SinglePost.vue";
 
 const routes = [
-  { path: "/login", name: "Login", component: Login },
-  { path: "/register", name: "register", component: Register },
+  {
+    path: "/login",
+    name: "Login",
+    component: Login,
+    meta: { requiresGuest: true },
+  },
+  {
+    path: "/register",
+    name: "register",
+    component: Register,
+    meta: { requiresGuest: true },
+  },
   { path: "/", name: "home", redirect: "/login" },
   {
     path: "/feed",
@@ -19,6 +29,10 @@ const routes = [
   {
     path: "/addpost",
     name: "newpost",
+    props: (route) => ({
+      reply: route.query.reply || false,
+      postId: route.query.postId || null,
+    }),
     component: AddPost,
     meta: { requiresAuth: true },
   },
@@ -44,9 +58,18 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to, from) => {
+  const token = localStorage.getItem("token");
+  const isLoggedIn = !!token;
+
   if (to.matched.some((route) => route.meta.requiresAuth)) {
-    if (localStorage.getItem("token") == null && to.name !== "Login") {
+    if (!isLoggedIn) {
       return { name: "Login" };
+    }
+  }
+
+  if (to.matched.some((route) => route.meta.requiresGuest)) {
+    if (isLoggedIn) {
+      return { name: "feed" };
     }
   }
 });

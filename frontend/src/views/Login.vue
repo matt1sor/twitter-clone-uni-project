@@ -1,8 +1,8 @@
 <template>
-  <p>LOGIN PAGE</p>
+  <h2>Projekt Y</h2>
   <form @submit.prevent="submitForm">
     <div>
-      <label for="username">Your username</label>
+      <label for="username">Username</label>
       <input
         type="username"
         v-model="username"
@@ -11,7 +11,7 @@
       />
     </div>
     <div>
-      <label for="password">Your password</label>
+      <label for="password">Password</label>
       <input
         type="password"
         v-model="password"
@@ -20,10 +20,10 @@
       />
     </div>
     <div>
-      <router-link :to="'/register'">nie masz konta? </router-link>
+      <router-link :to="'/register'">Register</router-link>
     </div>
     <button type="submit">Log in</button>
-    <p v-if="error">Złe hasło albo email</p>
+    <p v-if="error">Wrong passowrd or emial</p>
   </form>
 </template>
 

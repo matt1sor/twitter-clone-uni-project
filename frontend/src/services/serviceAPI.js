@@ -38,7 +38,21 @@ export default {
     return response.data;
   },
 
-  async createNewPost(content, imageURL) {
+  async createNewPost(content, imageURL, reply, postId) {
+    if (reply != false && postId != null) {
+      const response = await apiClient.post(
+        "/posts/reply",
+        { content: content, imageURL: imageURL },
+        {
+          params: {
+            reply: true,
+            postId: postId,
+          },
+        }
+      );
+      return response.data;
+    }
+
     const response = await apiClient.post("/posts/create", {
       content: content,
       imageURL: imageURL,
@@ -84,5 +98,34 @@ export default {
     });
 
     return response.data;
+  },
+
+  async getAllReplysToPost(postId, limit, offset) {
+    const response = await apiClient.get(`/posts/replys/`, {
+      params: {
+        replyTo: postId,
+        limit: limit,
+        offset: offset,
+      },
+    });
+
+    return response.data;
+  },
+
+  async addNewFollow(follower) {
+    const response = await apiClient.post(`/user/follow/${follower}`);
+    return response;
+  },
+
+  async unFollowUser(user) {
+    console.log(user);
+
+    const response = await apiClient.post(`/user/unfollow/${user}`);
+    return response;
+  },
+
+  async addNewMute(muted) {
+    const response = await apiClient.post(`/user/mute/${muted}`);
+    return response;
   },
 };

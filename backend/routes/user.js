@@ -7,7 +7,7 @@ const {
     get_user_avatar,
     get_user_profile_info,
 } = require('../db/models/user')
-const { create_edge } = require('../db/models/edges')
+const { create_edge, delete_edge } = require('../db/models/edges')
 const { extractId } = require('../utils/utils')
 
 router.get('/', async (req, res) => {
@@ -15,6 +15,7 @@ router.get('/', async (req, res) => {
         const userInfo = await get_current_user_followed_and_muted(
             req.user.username
         )
+
         res.status(200).send(userInfo)
     } catch (error) {
         res.status(500).send(error.message)
@@ -33,37 +34,52 @@ router.get('/:username', async (req, res) => {
     }
 })
 
-router.post('/mute', async (req, res) => {
+router.post('/mute/:username', async (req, res) => {
     try {
         const id_1 = extractId(req.user)
-        const muted_user = await get_user(req.body.username2)
+        const muted_user = await get_user(req.params.username)
         const id_2 = extractId(muted_user)
-        const result = await create_edge(id_1, id_2, 'Mute')
-        res.status(200).send(result)
+        await create_edge(id_1, id_2, 'Mute')
+
+        // req.io.emit('newMute', {
+        //     user: id_1,
+        //     muted: id_2,
+        // })
+
+        res.sendStatus(200)
     } catch (error) {
         res.status(500).send(error.message)
     }
 })
 
-router.post('/follow', async (req, res) => {
+router.post('/follow/:username', async (req, res) => {
     try {
-        const id_1 = await get_user_id(req.body.username1)
-        const id_2 = await get_user_id(req.body.username2)
-        const result = await create_edge(id_1, id_2, 'Follow')
+        const id_1 = extractId(req.user)
+        const followed_user = await get_user(req.params.username)
+        const id_2 = extractId(followed_user)
+        console.log(id_1, id_2)
 
-        res.status(200).send(result)
+        await create_edge(id_1, id_2, 'Follow')
+
+        // req.io.emit('newFollow', {
+        //     user: id_1,
+        //     followed: id_2,
+        // })
+        res.sendStatus(200)
     } catch (error) {
         res.status(500).send(error.message)
     }
 })
 
-router.post('/unfollow', async (req, res) => {
+router.post('/unfollow/:username', async (req, res) => {
     try {
-        const id_1 = await get_user_id(req.body.username1)
-        const id_2 = await get_user_id(req.body.username2)
-        const result = await create_edge(id_1, id_2, 'Follow')
+        const id_1 = extractId(req.user)
+        const unfollowed_user = await get_user(req.params.username)
+        const id_2 = extractId(unfollowed_user)
 
-        res.status(200).send(result)
+        await delete_edge(id_1, id_2, 'Follow')
+
+        res.sendStatus(200)
     } catch (error) {
         res.status(500).send(error.message)
     }
