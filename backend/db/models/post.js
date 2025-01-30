@@ -56,8 +56,6 @@ exports.get_feed = async function (user, limit, offset) {
     const getMutedUsers = await runCommand(`SELECT out("Mute") 
     FROM User 
     WHERE username = "${user.username}"`)
-    console.log(getMutedUsers)
-    console.log(user.username)
     const recordId = getMutedUsers[0]['out("Mute")']
     const mutedUsers = recordId.map((el) => {
         return `#${el.cluster}:${el.position}`

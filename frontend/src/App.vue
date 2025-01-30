@@ -1,17 +1,19 @@
 <!--  -->
 
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 
 import { DateTime } from "luxon";
 import SocketsController from "../hooks/SocketsController.vue";
-import SignOut from "./components/SignOut.vue";
+import Header from "./components/Header.vue";
 import { useRouter } from "vue-router";
+import { useUserStore } from "../store/useUserStore";
 
 const initializing = ref(true);
 const isLoggedIn = ref(false);
 
-const checkAuth = () => {
+const checkAuth = async () => {
+  const userStore = useUserStore();
   const token = localStorage.getItem("token");
   const loggedInAt = localStorage.getItem("loggedInAt");
   const loggedInAtDate = DateTime.fromISO(loggedInAt);
@@ -31,15 +33,20 @@ const checkAuth = () => {
   }
 
   isLoggedIn.value = Boolean(token);
+
+  if (isLoggedIn.value) {
+    try {
+      await userStore.getLoggedInUserInfo();
+    } catch {
+      localStorage.removeItem("token");
+      localStorage.removeItem("loggedInAt");
+
+      isLoggedIn.value = false;
+      initializing.value = false;
+    }
+  }
+
   initializing.value = false;
-};
-
-const logout = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("loggedInAt");
-
-  window.dispatchEvent(new CustomEvent("authChanged", {}));
-  router.push("/login");
 };
 
 const authChangedHandler = () => {
@@ -60,11 +67,14 @@ const router = useRouter();
 </script>
 
 <template>
-  <SignOut :isLoggedIn="isLoggedIn" :logout="logout" />
-  <SocketsController v-if="isLoggedIn" />
-  <main>
-    <RouterView />
-  </main>
+  <div v-if="initializing">Loading...</div>
+  <Header v-if="isLoggedIn">
+    <SocketsController v-if="isLoggedIn" />
+    <main>
+      <RouterView />
+    </main>
+  </Header>
+  <RouterView v-else />
 </template>
 
 <style></style>

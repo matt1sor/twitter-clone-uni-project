@@ -1,8 +1,7 @@
 import axios from "axios";
 
 const apiClient = axios.create({
-  baseURL: `http://localhost:3000`,
-  //   withCredentials: true,
+  baseURL: import.meta.env.VITE_BACKEND_URL,
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -118,8 +117,6 @@ export default {
   },
 
   async unFollowUser(user) {
-    console.log(user);
-
     const response = await apiClient.post(`/user/unfollow/${user}`);
     return response;
   },

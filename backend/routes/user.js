@@ -40,6 +40,7 @@ router.post('/mute/:username', async (req, res) => {
         const muted_user = await get_user(req.params.username)
         const id_2 = extractId(muted_user)
         await create_edge(id_1, id_2, 'Mute')
+        // await delete_edge(id_1, id_2, 'Follow')
 
         // req.io.emit('newMute', {
         //     user: id_1,

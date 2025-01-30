@@ -9,8 +9,8 @@ const postsStore = usePostsStore();
 const userStore = useUserStore();
 
 onMounted(() => {
-  console.log("CONNECTING");
-  const socket = io("http://localhost:3000", {
+  // console.log("CONNECTING");
+  const socket = io(import.meta.env.VITE_SOCKETS_URL, {
     extraHeaders: {
       Authorization: `Bearer ${localStorage.getItem("token")}`,
     },

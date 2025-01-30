@@ -11,15 +11,13 @@ const routes = [
     path: "/login",
     name: "Login",
     component: Login,
-    meta: { requiresGuest: true },
   },
   {
     path: "/register",
     name: "register",
     component: Register,
-    meta: { requiresGuest: true },
   },
-  { path: "/", name: "home", redirect: "/login" },
+  { path: "/", name: "home", redirect: "/feed" },
   {
     path: "/feed",
     name: "feed",

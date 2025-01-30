@@ -160,6 +160,7 @@ const createdAt = new DateTime(props.post.createdAt).toFormat("dd LLL yyyy");
   grid-column-end: 3;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .about-container {
@@ -185,7 +186,7 @@ const createdAt = new DateTime(props.post.createdAt).toFormat("dd LLL yyyy");
 .post-image {
   border-radius: 20px;
   margin-top: 12px;
-  max-width: 500px;
+  max-width: 100%;
 }
 
 .reply-link {

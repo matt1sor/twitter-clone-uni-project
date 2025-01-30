@@ -6,7 +6,7 @@
 
 <style scoped>
 .button {
-  position: absolute;
+  position: fixed;
   bottom: 20px;
   right: 20px;
   border-radius: 80px;

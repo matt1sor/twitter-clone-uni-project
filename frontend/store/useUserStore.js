@@ -1,6 +1,8 @@
 import { defineStore } from "pinia";
 import apiDataService from "../src/services/serviceAPI";
 
+const getInitialState = () => {};
+
 export const useUserStore = defineStore("user", {
   state: () => {
     return {
@@ -17,11 +19,11 @@ export const useUserStore = defineStore("user", {
 
   actions: {
     async getLoggedInUserInfo() {
+      this.$reset();
       this.loading = true;
+
       try {
         const userInfo = await apiDataService.getLoggedInUserInfo();
-
-        console.log("info", userInfo);
 
         this.$patch({
           ...userInfo,
@@ -70,11 +72,10 @@ export const useUserStore = defineStore("user", {
 
     async unFollowUser(profile) {
       try {
-        console.log(profile);
-
         await apiDataService.unFollowUser(profile.username);
 
         this.following = this.following.map((el) => el !== profile["@rid"]);
+        this;
       } catch (error) {
         console.error("Failed to mute user:");
         this.error = "Failed to mute user. Please try again.";

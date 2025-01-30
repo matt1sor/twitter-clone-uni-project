@@ -9,13 +9,18 @@ const PASSWORD = process.env.DB_PASSWORD
 
 class Database {
     async init() {
+        await new Promise((resolve) => {
+            setTimeout(() => {
+                resolve()
+            }, 10000)
+        })
         await this.connect()
         await this.setupClasses()
     }
 
     async connect() {
         client = await OrientDBClient.connect({
-            host: 'localhost',
+            host: process.env.DB_HOST,
             port: 2424,
         })
 
@@ -24,6 +29,12 @@ class Database {
             username: USERNAME,
             password: PASSWORD,
         })
+
+        // console.log('CREDENTIALS', {
+        //     name: DB_NAME,
+        //     username: USERNAME,
+        //     password: PASSWORD,
+        // })
 
         if (!isDatabasePresent) {
             await client.createDatabase({
